@@ -56,7 +56,7 @@ interface AgentInputProps {
     };
     alwaysShowContextSize?: boolean;
     onFileViewerPress?: () => void;
-    agentType?: 'claude' | 'codex';
+    agentType?: 'claude' | 'codex' | 'gemini';
     onAgentClick?: () => void;
     machineName?: string | null;
     onMachineClick?: () => void;
@@ -293,6 +293,7 @@ export const AgentInput = React.memo(React.forwardRef<MultiTextInputHandle, Agen
     
     // Check if this is a Codex session
     const isCodex = props.metadata?.flavor === 'codex';
+    const isGemini = props.metadata?.flavor === 'gemini';
 
     // Calculate context warning
     const contextWarning = props.usageData?.contextSize
@@ -454,7 +455,8 @@ export const AgentInput = React.memo(React.forwardRef<MultiTextInputHandle, Agen
             if (event.key === 'Tab' && event.shiftKey && props.onPermissionModeChange) {
                 const modeOrder: PermissionMode[] = isCodex
                     ? ['default', 'read-only', 'safe-yolo', 'yolo']
-                    : ['default', 'acceptEdits', 'plan', 'bypassPermissions'];
+                    : isGemini ? ['default']
+                        : ['default', 'acceptEdits', 'plan', 'bypassPermissions'];
                 const currentIndex = modeOrder.indexOf(props.permissionMode || 'default');
                 const nextIndex = (currentIndex + 1) % modeOrder.length;
                 props.onPermissionModeChange(modeOrder[nextIndex]);
@@ -476,8 +478,9 @@ export const AgentInput = React.memo(React.forwardRef<MultiTextInputHandle, Agen
                 e.preventDefault();
                 const modelOrder: ModelMode[] = isCodex
                     ? ['gpt-5-codex-high', 'gpt-5-codex-medium', 'gpt-5-codex-low', 'default']
-                    : ['default', 'adaptiveUsage', 'sonnet', 'opus'];
-                const currentIndex = modelOrder.indexOf(props.modelMode || (isCodex ? 'gpt-5-codex-high' : 'default'));
+                    : isGemini ? ['gemini-2.0-flash', 'gemini-2.0-pro']
+                        : ['default', 'adaptiveUsage', 'sonnet', 'opus'];
+                const currentIndex = modelOrder.indexOf(props.modelMode || (isCodex ? 'gpt-5-codex-high' : isGemini ? 'gemini-2.0-flash' : 'default'));
                 const nextIndex = (currentIndex + 1) % modelOrder.length;
                 props.onModelModeChange(modelOrder[nextIndex]);
                 hapticsLight();
@@ -533,24 +536,27 @@ export const AgentInput = React.memo(React.forwardRef<MultiTextInputHandle, Agen
                                 {/* Permission Mode Section */}
                                 <View style={styles.overlaySection}>
                                     <Text style={styles.overlaySectionTitle}>
-                                        {isCodex ? t('agentInput.codexPermissionMode.title') : t('agentInput.permissionMode.title')}
+                                        {isCodex ? t('agentInput.codexPermissionMode.title') : isGemini ? t('agentInput.geminiPermissionMode.title') : t('agentInput.permissionMode.title')}
                                     </Text>
                                     {(isCodex 
                                         ? (['default', 'read-only', 'safe-yolo', 'yolo'] as const)
-                                        : (['default', 'acceptEdits', 'plan', 'bypassPermissions'] as const)
+                                        : isGemini ? (['default'] as const)
+                                            : (['default', 'acceptEdits', 'plan', 'bypassPermissions'] as const)
                                     ).map((mode) => {
                                         const modeConfig = isCodex ? {
                                             'default': { label: t('agentInput.codexPermissionMode.default') },
                                             'read-only': { label: t('agentInput.codexPermissionMode.readOnly') },
                                             'safe-yolo': { label: t('agentInput.codexPermissionMode.safeYolo') },
                                             'yolo': { label: t('agentInput.codexPermissionMode.yolo') },
+                                        } : isGemini ? {
+                                            'default': { label: t('agentInput.geminiPermissionMode.default') },
                                         } : {
                                             default: { label: t('agentInput.permissionMode.default') },
                                             acceptEdits: { label: t('agentInput.permissionMode.acceptEdits') },
                                             plan: { label: t('agentInput.permissionMode.plan') },
                                             bypassPermissions: { label: t('agentInput.permissionMode.bypassPermissions') },
                                         };
-                                        const config = modeConfig[mode as keyof typeof modeConfig];
+                                        const config = (modeConfig as any)[mode];
                                         if (!config) return null;
                                         const isSelected = props.permissionMode === mode;
 
@@ -614,11 +620,12 @@ export const AgentInput = React.memo(React.forwardRef<MultiTextInputHandle, Agen
                                         paddingBottom: 4,
                                         ...Typography.default('semiBold')
                                     }}>
-                                        {isCodex ? t('agentInput.codexModel.title') : t('agentInput.model.title')}
+                                        {isCodex ? t('agentInput.codexModel.title') : isGemini ? t('agentInput.geminiModel.title') : t('agentInput.model.title')}
                                     </Text>
                                     {(isCodex 
                                         ? (['gpt-5-codex-high', 'gpt-5-codex-medium', 'gpt-5-codex-low', 'default', 'gpt-5-minimal', 'gpt-5-low', 'gpt-5-medium', 'gpt-5-high'] as const)
-                                        : (['default', 'adaptiveUsage', 'sonnet', 'opus'] as const)
+                                        : isGemini ? (['gemini-2.0-flash', 'gemini-2.0-pro'] as const)
+                                            : (['default', 'adaptiveUsage', 'sonnet', 'opus'] as const)
                                     ).map((model) => {
                                         const modelConfig = isCodex ? {
                                             'gpt-5-codex-high': { label: t('agentInput.codexModel.gpt5CodexHigh') },
@@ -629,15 +636,18 @@ export const AgentInput = React.memo(React.forwardRef<MultiTextInputHandle, Agen
                                             'gpt-5-low': { label: t('agentInput.codexModel.gpt5Low') },
                                             'gpt-5-medium': { label: t('agentInput.codexModel.gpt5Medium') },
                                             'gpt-5-high': { label: t('agentInput.codexModel.gpt5High') },
+                                        } : isGemini ? {
+                                            'gemini-2.0-flash': { label: t('agentInput.geminiModel.gemini20Flash') },
+                                            'gemini-2.0-pro': { label: t('agentInput.geminiModel.gemini20Pro') },
                                         } : {
                                             default: { label: t('agentInput.model.default') },
                                             adaptiveUsage: { label: t('agentInput.model.adaptiveUsage') },
                                             sonnet: { label: t('agentInput.model.sonnet') },
                                             opus: { label: t('agentInput.model.opus') },
                                         };
-                                        const config = modelConfig[model as keyof typeof modelConfig];
+                                        const config = (modelConfig as any)[model];
                                         if (!config) return null;
-                                        const isSelected = props.modelMode === model || (isCodex && model === 'gpt-5-codex-high' && !props.modelMode) || (!isCodex && model === 'default' && !props.modelMode);
+                                        const isSelected = props.modelMode === model || (isCodex && model === 'gpt-5-codex-high' && !props.modelMode) || (isGemini && model === 'gemini-2.0-flash' && !props.modelMode) || (!isCodex && !isGemini && model === 'default' && !props.modelMode);
 
                                         return (
                                             <Pressable
@@ -747,6 +757,8 @@ export const AgentInput = React.memo(React.forwardRef<MultiTextInputHandle, Agen
                                             props.permissionMode === 'read-only' ? t('agentInput.codexPermissionMode.badgeReadOnly') :
                                                 props.permissionMode === 'safe-yolo' ? t('agentInput.codexPermissionMode.badgeSafeYolo') :
                                                     props.permissionMode === 'yolo' ? t('agentInput.codexPermissionMode.badgeYolo') : ''
+                                    ) : isGemini ? (
+                                        props.permissionMode === 'default' ? t('agentInput.geminiPermissionMode.default') : ''
                                     ) : (
                                         props.permissionMode === 'default' ? t('agentInput.permissionMode.default') :
                                             props.permissionMode === 'acceptEdits' ? t('agentInput.permissionMode.badgeAcceptAllEdits') :
@@ -834,7 +846,7 @@ export const AgentInput = React.memo(React.forwardRef<MultiTextInputHandle, Agen
                                         fontWeight: '600',
                                         ...Typography.default('semiBold'),
                                     }}>
-                                        {props.agentType === 'claude' ? t('agentInput.agent.claude') : t('agentInput.agent.codex')}
+                                        {props.agentType === 'claude' ? t('agentInput.agent.claude') : props.agentType === 'gemini' ? t('agentInput.agent.gemini') : t('agentInput.agent.codex')}
                                     </Text>
                                 </Pressable>
                             )}

@@ -389,6 +389,7 @@ export const en = {
         agent: {
             claude: 'Claude',
             codex: 'Codex',
+            gemini: 'Gemini',
         },
         model: {
             title: 'MODEL',
@@ -416,6 +417,15 @@ export const en = {
             gpt5Low: 'GPT-5 Low',
             gpt5Medium: 'GPT-5 Medium',
             gpt5High: 'GPT-5 High',
+        },
+        geminiPermissionMode: {
+            title: 'GEMINI PERMISSION MODE',
+            default: 'CLI Settings',
+        },
+        geminiModel: {
+            title: 'GEMINI MODEL',
+            gemini20Flash: 'Gemini 2.0 Flash',
+            gemini20Pro: 'Gemini 2.0 Pro',
         },
         context: {
             remaining: ({ percent }: { percent: number }) => `${percent}% left`,

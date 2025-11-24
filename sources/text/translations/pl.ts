@@ -399,6 +399,7 @@ export const pl: TranslationStructure = {
         agent: {
             claude: 'Claude',
             codex: 'Codex',
+            gemini: 'Gemini',
         },
         model: {
             title: 'MODEL',
@@ -426,6 +427,15 @@ export const pl: TranslationStructure = {
             gpt5Low: 'GPT-5 Niski',
             gpt5Medium: 'GPT-5 Średni',
             gpt5High: 'GPT-5 Wysoki',
+        },
+        geminiPermissionMode: {
+            title: 'TRYB UPRAWNIEŃ GEMINI',
+            default: 'Ustawienia CLI',
+        },
+        geminiModel: {
+            title: 'MODEL GEMINI',
+            gemini20Flash: 'Gemini 2.0 Flash',
+            gemini20Pro: 'Gemini 2.0 Pro',
         },
         context: {
             remaining: ({ percent }: { percent: number }) => `Pozostało ${percent}%`,

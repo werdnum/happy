@@ -183,6 +183,24 @@ function extractClaudeToolCalls(content: any): any[] {
 }
 
 /**
+ * Extracts text from Gemini's message structure
+ * Note: Gemini CLI has similar support for streaming JSON as Claude/Codex,
+ * so we can reuse similar extraction logic but with potentially different fields if needed.
+ */
+function extractGeminiTextContent(content: any): string | null {
+  // Use existing extraction logic as a baseline
+  return extractClaudeTextContent(content);
+}
+
+/**
+ * Extracts tool calls from Gemini's message structure
+ */
+function extractGeminiToolCalls(content: any): any[] {
+  // Use existing extraction logic as a baseline
+  return extractClaudeToolCalls(content);
+}
+
+/**
  * Extracts a readable preview from message content
  */
 export function getMessagePreview(message: DecryptedMessage | null, maxLength: number = 50): string {
@@ -221,7 +239,8 @@ export function getMessagePreview(message: DecryptedMessage | null, maxLength: n
     }
     
     // SECOND: Try the complex DecryptedMessage format (nested structure)
-    const textContent = extractClaudeTextContent(content.content);
+    // We try both extraction methods since the structure might be shared or slightly different
+    const textContent = extractClaudeTextContent(content.content) || extractGeminiTextContent(content.content);
     if (textContent) {
       const plainText = stripMarkdown(textContent);
       return plainText.length > maxLength
@@ -231,8 +250,13 @@ export function getMessagePreview(message: DecryptedMessage | null, maxLength: n
     
     // THIRD: Check for tool calls in DecryptedMessage format
     const toolCalls = extractClaudeToolCalls(content.content);
+    const geminiToolCalls = extractGeminiToolCalls(content.content);
+
     if (toolCalls.length > 0) {
       return getToolSummary(toolCalls);
+    }
+    if (geminiToolCalls.length > 0) {
+      return getToolSummary(geminiToolCalls);
     }
     
     // Fallback for agent messages
