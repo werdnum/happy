@@ -391,6 +391,7 @@ export const zhHans: TranslationStructure = {
         agent: {
             claude: 'Claude',
             codex: 'Codex',
+            gemini: 'Gemini',
         },
         model: {
             title: '模型',
@@ -418,6 +419,15 @@ export const zhHans: TranslationStructure = {
             gpt5Low: 'GPT-5 低',
             gpt5Medium: 'GPT-5 中',
             gpt5High: 'GPT-5 高',
+        },
+        geminiPermissionMode: {
+            title: 'GEMINI 权限模式',
+            default: 'CLI 设置',
+        },
+        geminiModel: {
+            title: 'GEMINI 模型',
+            gemini25Flash: 'Gemini 2.5 Flash',
+            gemini25Pro: 'Gemini 2.5 Pro',
         },
         context: {
             remaining: ({ percent }: { percent: number }) => `剩余 ${percent}%`,

@@ -183,6 +183,47 @@ function extractClaudeToolCalls(content: any): any[] {
 }
 
 /**
+ * Extracts text from Gemini's message structure
+ * Based on JsonStreamEvent schema:
+ * MessageEvent: { type: 'message', role: 'user' | 'assistant', content: string, delta?: boolean }
+ */
+function extractGeminiTextContent(content: any): string | null {
+  // Handle the complex nested structure of agent messages
+  if (content && typeof content === 'object') {
+    // Handle Gemini specific message event structure
+    if (content.type === 'message' && typeof content.content === 'string') {
+      return content.content;
+    }
+
+  }
+
+  // Fallback to standard extraction logic if it matches
+  return extractClaudeTextContent(content);
+}
+
+/**
+ * Extracts tool calls from Gemini's message structure
+ * Based on JsonStreamEvent schema:
+ * ToolUseEvent: { type: 'tool_use', tool_name: string, tool_id: string, parameters: Record<string, unknown> }
+ */
+function extractGeminiToolCalls(content: any): any[] {
+  if (content && typeof content === 'object') {
+    // Handle Gemini specific tool use event structure
+    if (content.type === 'tool_use') {
+      return [{
+        name: content.tool_name,
+        arguments: content.parameters || {},
+        id: content.tool_id,
+        state: 'completed' // Assume completed for preview
+      }];
+    }
+  }
+
+  // Fallback to standard extraction logic if it matches
+  return extractClaudeToolCalls(content);
+}
+
+/**
  * Extracts a readable preview from message content
  */
 export function getMessagePreview(message: DecryptedMessage | null, maxLength: number = 50): string {
@@ -221,7 +262,8 @@ export function getMessagePreview(message: DecryptedMessage | null, maxLength: n
     }
     
     // SECOND: Try the complex DecryptedMessage format (nested structure)
-    const textContent = extractClaudeTextContent(content.content);
+    // We try both extraction methods since the structure might be shared or slightly different
+    const textContent = extractClaudeTextContent(content.content) || extractGeminiTextContent(content.content);
     if (textContent) {
       const plainText = stripMarkdown(textContent);
       return plainText.length > maxLength
@@ -231,8 +273,13 @@ export function getMessagePreview(message: DecryptedMessage | null, maxLength: n
     
     // THIRD: Check for tool calls in DecryptedMessage format
     const toolCalls = extractClaudeToolCalls(content.content);
+    const geminiToolCalls = extractGeminiToolCalls(content.content);
+
     if (toolCalls.length > 0) {
       return getToolSummary(toolCalls);
+    }
+    if (geminiToolCalls.length > 0) {
+      return getToolSummary(geminiToolCalls);
     }
     
     // Fallback for agent messages
