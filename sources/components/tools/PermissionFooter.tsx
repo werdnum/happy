@@ -29,6 +29,7 @@ export const PermissionFooter: React.FC<PermissionFooterProps> = ({ permission, 
     
     // Check if this is a Codex session - check both metadata.flavor and tool name prefix
     const isCodex = metadata?.flavor === 'codex' || toolName.startsWith('Codex');
+    const isGemini = metadata?.flavor === 'gemini';
 
     const handleApprove = async () => {
         if (permission.status !== 'pending' || loadingButton !== null || loadingAllEdits || loadingForSession) return;
@@ -258,7 +259,7 @@ export const PermissionFooter: React.FC<PermissionFooterProps> = ({ permission, 
     });
 
     // Render Codex buttons if this is a Codex session
-    if (isCodex) {
+    if (isCodex || isGemini) {
         return (
             <View style={styles.container}>
                 <View style={styles.buttonContainer}>

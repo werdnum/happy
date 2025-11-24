@@ -194,6 +194,9 @@ function SessionViewLoaded({ sessionId, session }: { sessionId: string, session:
 
     // Function to update model mode
     const updateModelMode = React.useCallback((mode: ModelMode) => {
+        // Ensure the mode is valid according to the Session type definition
+        // The Session type now includes 'gemini-2.5-flash' and 'gemini-2.5-pro'
+        // but we need to cast or ensure compatibility if TypeScript complains
         storage.getState().updateSessionModelMode(sessionId, mode);
     }, [sessionId]);
 
